@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro Habit Gamifier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e53e3e;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .level-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .level-progress {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .add-habit-form {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .habits-list {
+            space-y: 10px;
+        }
+
+        .habit-item {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .habit-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .habit-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .habit-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: #2d3748;
+            flex: 1;
+        }
+
+        .habit-streak {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #d69e2e;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .habit-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .complete-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .complete-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .complete-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reward-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .reward-animation.show {
+            opacity: 1;
+            animation: rewardPop 2s ease-out;
+        }
+
+        @keyframes rewardPop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        .reward-emoji {
+            font-size: 48px;
+            margin-bottom: 10px;
+            animation: bounce 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .reward-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+
+        .xp-gain {
+            font-size: 14px;
+            color: #667eea;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            font-size: 24px;
+            opacity: 0;
+        }
+
+        @keyframes particleFly {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-100px) scale(0.5); }
+        }
+
+        .delete-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+        }
+
+        .empty-emoji {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🎮 Habit Gamifier</h1>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="level">1</div>
+                    <div class="stat-label">Level</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="xp">0</div>
+                    <div class="stat-label">XP</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="streak">0</div>
+                    <div class="stat-label">Best Streak</div>
+                </div>
+            </div>
+            <div class="level-bar">
+                <div class="level-progress" id="levelProgress"></div>
+            </div>
+        </div>
+
+        <div class="add-habit-form">
+            <div class="input-group">
+                <input type="text" id="habitInput" placeholder="Enter a new micro habit..." maxlength="50">
+                <button class="btn btn-primary" onclick="addHabit()">Add</button>
+            </div>
+        </div>
+
+        <div class="habits-list" id="habitsList">
+            <div class="empty-state">
+                <div class="empty-emoji">🌱</div>
+                <p>No habits yet! Add your first micro habit to start your journey.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="reward-animation" id="rewardAnimation">
+        <div class="reward-emoji" id="rewardEmoji">🎉</div>
+        <div class="reward-text" id="rewardText">Great job!</div>
+        <div class="xp-gain" id="xpGain">+10 XP</div>
+    </div>
+
+    <script>
+        class HabitGameManager {
+            constructor() {
+                this.habits = [];
+                this.playerStats = {
+                    level: 1,
+                    xp: 0,
+                    bestStreak: 0
+                };
+                this.loadData();
+                this.updateDisplay();
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                document.getElementById('habitInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.addHabit();
+                    }
+                });
+            }
+
+            addHabit() {
+                const input = document.getElementById('habitInput');
+                const habitName = input.value.trim();
+                
+                if (habitName === '') return;
+
+                const newHabit = {
+                    id: Date.now(),
+                    name: habitName,
+                    completedToday: false,
+                    streak: 0,
+                    totalCompleted: 0,
+                    lastCompleted: null,
+                    created: new Date().toDateString()
+                };
+
+                this.habits.push(newHabit);
+                input.value = '';
+                this.saveData();
+                this.updateDisplay();
+            }
+
+            completeHabit(habitId) {
+                const habit = this.habits.find(h => h.id === habitId);
+                if (!habit || habit.completedToday) return;
+
+                const today = new Date().toDateString();
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+                habit.completedToday = true;
+                habit.totalCompleted++;
+                habit.lastCompleted = today;
+
+                // Check streak
+                if (habit.lastCompleted === yesterday || habit.streak === 0) {
+                    habit.streak++;
+                } else {
+                    habit.streak = 1;
+                }
+
+                // Update player stats
+                const xpGained = this.calculateXP(habit);
+                this.playerStats.xp += xpGained;
+                this.playerStats.bestStreak = Math.max(this.playerStats.bestStreak, habit.streak);
+
+                // Level up check
+                const newLevel = Math.floor(this.playerStats.xp / 100) + 1;
+                if (newLevel > this.playerStats.level) {
+                    this.playerStats.level = newLevel;
+                    this.showReward('🎊', 'Level Up!', `Level ${newLevel}!`);
+                } else {
+                    this.showReward(this.getRandomRewardEmoji(), this.getRandomRewardText(), `+${xpGained} XP`);
+                }
+
+                this.createParticleEffect();
+                this.saveData();
+                this.updateDisplay();
+            }
+
+            calculateXP(habit) {
+                let baseXP = 10;
+                if (habit.streak >= 7) baseXP += 10; // Weekly bonus
+                if (habit.streak >= 30) baseXP += 20; // Monthly bonus
+                return baseXP;
+            }
+
+            deleteHabit(habitId) {
+                this.habits = this.habits.filter(h => h.id !== habitId);
+                this.saveData();
+                this.updateDisplay();
+            }
+
+            getRandomRewardEmoji() {
+                const emojis = ['🎉', '⭐', '🏆', '💎', '🔥', '⚡', '🌟', '🎊', '👏', '🚀'];
+                return emojis[Math.floor(Math.random() * emojis.length)];
+            }
+
+            getRandomRewardText() {
+                const texts = ['Awesome!', 'Great job!', 'Well done!', 'Fantastic!', 'Keep it up!', 'Amazing!', 'Perfect!', 'Outstanding!'];
+                return texts[Math.floor(Math.random() * texts.length)];
+            }
+
+            showReward(emoji, text, xpText) {
+                const rewardEl = document.getElementById('rewardAnimation');
+                const emojiEl = document.getElementById('rewardEmoji');
+                const textEl = document.getElementById('rewardText');
+                const xpEl = document.getElementById('xpGain');
+
+                emojiEl.textContent = emoji;
+                textEl.textContent = text;
+                xpEl.textContent = xpText;
+
+                rewardEl.classList.add('show');
+                setTimeout(() => {
+                    rewardEl.classList.remove('show');
+                }, 2000);
+            }
+
+            createParticleEffect() {
+                const particles = ['✨', '⭐', '🌟', '💫', '⚡'];
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => {
+                        const particle = document.createElement('div');
+                        particle.className = 'particle';
+                        particle.textContent = particles[Math.floor(Math.random() * particles.length)];
+                        particle.style.left = Math.random() * window.innerWidth + 'px';
+                        particle.style.top = Math.random() * window.innerHeight + 'px';
+                        particle.style.animation = 'particleFly 1.5s ease-out forwards';
+                        document.body.appendChild(particle);
+
+                        setTimeout(() => particle.remove(), 1500);
+                    }, i * 100);
+                }
+            }
+
+            resetDailyProgress() {
+                const today = new Date().toDateString();
+                this.habits.forEach(habit => {
+                    if (habit.lastCompleted !== today) {
+                        habit.completedToday = false;
+                    }
+                });
+                this.saveData();
+            }
+
+            updateDisplay() {
+                this.resetDailyProgress();
+                
+                // Update stats
+                document.getElementById('level').textContent = this.playerStats.level;
+                document.getElementById('xp').textContent = this.playerStats.xp;
+                document.getElementById('streak').textContent = this.playerStats.bestStreak;
+
+                // Update level progress
+                const currentLevelXP = (this.playerStats.level - 1) * 100;
+                const nextLevelXP = this.playerStats.level * 100;
+                const progress = ((this.playerStats.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+                document.getElementById('levelProgress').style.width = Math.min(progress, 100) + '%';
+
+                // Update habits list
+                const habitsList = document.getElementById('habitsList');
+                
+                if (this.habits.length === 0) {
+                    habitsList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-emoji">🌱</div>
+                            <p>No habits yet! Add your first micro habit to start your journey.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                habitsList.innerHTML = this.habits.map(habit => `
+                    <div class="habit-item">
+                        <div class="habit-header">
+                            <span class="habit-name">${habit.name}</span>
+                            <span class="habit-streak">🔥 ${habit.streak}</span>
+                            <button class="delete-btn" onclick="habitManager.deleteHabit(${habit.id})">✕</button>
+                        </div>
+                        <div class="habit-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${habit.completedToday ? 100 : 0}%"></div>
+                            </div>
+                            <button class="complete-btn" 
+                                    onclick="habitManager.completeHabit(${habit.id})"
+                                    ${habit.completedToday ? 'disabled' : ''}>
+                                ${habit.completedToday ? '✓ Done' : 'Complete'}
+                            </button>
+                        </div>
+                        <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                            Total: ${habit.totalCompleted} times
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            saveData() {
+                const data = {
+                    habits: this.habits,
+                    playerStats: this.playerStats
+                };
+                // Using in-memory storage instead of localStorage for Claude.ai compatibility
+                this.gameData = data;
+            }
+
+            loadData() {
+                // Load from in-memory storage
+                if (this.gameData) {
+                    this.habits = this.gameData.habits || [];
+                    this.playerStats = this.gameData.playerStats || {
+                        level: 1,
+                        xp: 0,
+                        bestStreak: 0
+                    };
+                }
+            }
+        }
+
+        // Global function for adding habits
+        function addHabit() {
+            habitManager.addHabit();
+        }
+
+        // Initialize the game
+        const habitManager = new HabitGameManager();
+    </script>
+</body>
+</html>
